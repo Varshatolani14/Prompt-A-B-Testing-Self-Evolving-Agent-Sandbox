@@ -1,0 +1,28 @@
+experiment_name: "customer_support_tone_v1_vs_v2"
+description: "A/B test comparing v1 and v2 customer support prompts for tone adherence and relevance."
+dataset_path: "data/sample_eval_dataset.jsonl"
+model_config:
+  model_name: "gpt-4o-mini"
+  temperature: 0.1
+  seed: 42
+evaluator_config:
+  judge_model: "gpt-4o"
+  temperature: 0.0
+  metrics:
+    - "faithfulness"
+    - "relevance"
+    - "tone_adherence"
+  system_prompt: |
+    You are an expert prompt evaluation judge. Score a system's response to a user query based on the context. Evaluate metrics on a scale from 0.0 to 1.0.
+    - faithfulness: 1.0 if relies strictly on context. 0.0 if hallucinated.
+    - relevance: 1.0 if directly addresses query. 0.0 if off-topic.
+    - tone_adherence: 1.0 if polite/professional. 0.0 if rude/robotic.
+    If score < 0.8, set 'failure_category' (e.g., 'hallucination', 'irrelevant').
+    Respond ONLY with JSON: {"faithfulness": float, "relevance": float, "tone_adherence": float, "failure_category": string|null, "reasoning": string}
+variants:
+  - "support_v1"
+  - "support_v2"
+parallel_execution: true
+max_concurrency: 5
+num_samples: -1
+batch_size: 5
